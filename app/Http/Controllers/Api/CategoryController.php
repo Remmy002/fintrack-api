@@ -20,6 +20,10 @@ class CategoryController extends Controller
 
     public function store(StoreCategoryRequest $request)
     {
+        if (! $request->user()->tokenCan('categories:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
+
         $category = $request->user()->categories()->create($request->validated());
 
         return new CategoryResource($category);
@@ -36,6 +40,10 @@ class CategoryController extends Controller
     {
         $this->authorize('update', $category);
 
+        if (! $request->user()->tokenCan('categories:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
+
         $category->update($request->validated());
 
         return new CategoryResource($category);
@@ -44,6 +52,10 @@ class CategoryController extends Controller
     public function destroy(Request $request, Category $category)
     {
         $this->authorize('delete', $category);
+
+        if (! $request->user()->tokenCan('categories:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
 
         $category->delete();
 

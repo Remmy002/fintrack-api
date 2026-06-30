@@ -19,7 +19,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth_token', ['categories:read', 'categories:write', 'transactions:read', 'transactions:write', 'summary:read'])->plainTextToken;
 
         return response()->json([
             'user' => new UserResource($user),
@@ -37,7 +37,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth_token', ['categories:read', 'categories:write', 'transactions:read', 'transactions:write', 'summary:read'])->plainTextToken;
 
         return response()->json([
             'user' => new UserResource($user),
@@ -58,4 +58,23 @@ class AuthController extends Controller
     {
         return new UserResource($request->user());
     }
+
+    public function loginReadOnly(LoginRequest $request)
+    {
+        $user = User::where('email', $request->validated('email'))->first();
+
+        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+            return response()->json([
+                'message' => 'Las credenciales proporcionadas son incorrectas.',
+            ], 401);
+        }
+
+        $token = $user->createToken('read_only_token', ['categories:read', 'transactions:read', 'summary:read'])->plainTextToken;
+
+        return response()->json([
+            'user' => new UserResource($user),
+            'token' => $token,
+        ], 200);
+    }
+
 }
