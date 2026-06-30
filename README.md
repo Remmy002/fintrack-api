@@ -1,58 +1,231 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FinTrack API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST para gestión de finanzas personales, desarrollada con Laravel 13, PostgreSQL y autenticación por tokens con Laravel Sanctum.
 
-## About Laravel
+**Materia:** INF560 — Desarrollo Web Backend  
+**Autor:** Clyder Remmy Moreira Quispe (Remmy002)  
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack tecnológico
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Laravel 13
+- PHP 8.5
+- PostgreSQL (driver pgsql)
+- Laravel Sanctum (autenticación por tokens)
+- PHPUnit (tests automatizados)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Características
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Registro, login y logout con tokens Sanctum
+- Token abilities (tokens de solo lectura vs. lectura/escritura)
+- Rate limiting (60 req/min autenticado, 10 req/min anónimo)
+- CRUD completo de categorías y transacciones
+- Aislamiento de datos por usuario (cada usuario solo ve/edita lo suyo)
+- Validación con Form Requests
+- API Resources para formato de salida consistente
+- Filtros y paginación en listado de transacciones
+- Endpoint de resumen financiero (ingresos, egresos, balance)
+- 23 tests automatizados con PHPUnit
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Instalación
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**1. Clonar el repositorio:**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Remmy002/fintrack-api.git
+cd fintrack-api
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**2. Instalar dependencias:**
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**3. Copiar el archivo de entorno y generar la key:**
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**4. Configurar la base de datos en `.env`:**
 
-## Security Vulnerabilities
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=fintrack_api
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**5. Crear la base de datos en PostgreSQL:**
 
-## License
+```bash
+psql -U postgres -h localhost -c "CREATE DATABASE fintrack_api;"
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**6. Ejecutar las migraciones:**
+
+```bash
+php artisan migrate
+```
+
+**7. Levantar el servidor:**
+
+```bash
+php artisan serve
+```
+
+La API estará disponible en `http://127.0.0.1:8000/api`.
+
+---
+
+## Ejecutar los tests
+
+**1. Crear la base de datos de pruebas:**
+
+```bash
+psql -U postgres -h localhost -c "CREATE DATABASE fintrack_api_testing;"
+```
+
+**2. Configurar las credenciales en `phpunit.xml` (sección `<php>`):**
+
+```xml
+<env name="DB_CONNECTION" value="pgsql"/>
+<env name="DB_DATABASE" value="fintrack_api_testing"/>
+<env name="DB_USERNAME" value="postgres"/>
+<env name="DB_PASSWORD" value="tu_contraseña"/>
+```
+
+**3. Correr la suite:**
+
+```bash
+php artisan test
+```
+
+Resultado esperado: 23 tests, 0 fallos.
+
+---
+
+## Endpoints
+
+### Autenticación
+
+| Método | Endpoint | Auth | Descripción |
+|--------|----------|------|-------------|
+| POST | `/api/register` | No | Registra un usuario, devuelve token con todas las abilities |
+| POST | `/api/login` | No | Inicia sesión, devuelve token con todas las abilities |
+| POST | `/api/login/read-only` | No | Inicia sesión, devuelve token de solo lectura |
+| POST | `/api/logout` | Sí | Revoca el token actual |
+| GET | `/api/user` | Sí | Devuelve el usuario autenticado |
+
+### Categorías
+
+| Método | Endpoint | Auth | Descripción |
+|--------|----------|------|-------------|
+| GET | `/api/categories` | Sí | Lista las categorías del usuario |
+| POST | `/api/categories` | Sí | Crea una categoría (201) |
+| GET | `/api/categories/{id}` | Sí | Muestra una categoría propia |
+| PUT | `/api/categories/{id}` | Sí | Actualiza una categoría propia |
+| DELETE | `/api/categories/{id}` | Sí | Elimina una categoría propia (204) |
+
+### Transacciones
+
+| Método | Endpoint | Auth | Descripción |
+|--------|----------|------|-------------|
+| GET | `/api/transactions` | Sí | Lista transacciones (paginado). Filtros: `?type=&category_id=&from=&to=` |
+| POST | `/api/transactions` | Sí | Crea una transacción (201) |
+| GET | `/api/transactions/{id}` | Sí | Muestra una transacción propia |
+| PUT | `/api/transactions/{id}` | Sí | Actualiza una transacción propia |
+| DELETE | `/api/transactions/{id}` | Sí | Elimina una transacción propia (204) |
+
+### Resumen
+
+| Método | Endpoint | Auth | Descripción |
+|--------|----------|------|-------------|
+| GET | `/api/summary` | Sí | Totales de ingresos, egresos y balance. Filtros: `?from=&to=` |
+
+---
+
+## Autenticación
+
+Todas las rutas protegidas requieren los siguientes headers:
+
+Authorization: Bearer {token}
+Accept: application/json
+---
+
+## Token Abilities
+
+Los tokens emitidos en `/api/register` y `/api/login` tienen las abilities:
+
+categories:read, categories:write, transactions:read, transactions:write, summary:read
+
+Los tokens emitidos en `/api/login/read-only` tienen solo:
+
+categories:read, transactions:read, summary:read
+
+
+Un token de solo lectura recibe `403 Forbidden` al intentar crear, actualizar o eliminar categorías.
+
+---
+
+## Aislamiento de datos
+
+Cada usuario solo puede ver, crear, actualizar y eliminar sus propias categorías y transacciones. Intentar acceder a un recurso de otro usuario devuelve `403 Forbidden`.
+
+---
+
+## Rate Limiting
+
+- Usuarios autenticados: 60 peticiones por minuto (por user_id)
+- Usuarios anónimos: 10 peticiones por minuto (por IP)
+
+Al superar el límite se devuelve `429 Too Many Requests` con el header `Retry-After`.
+
+---
+
+## Colección de Postman
+
+La colección `FinTrack-API.postman_collection.json` está incluida en la raíz del repositorio.
+
+### Cómo importar
+
+1. Abrir Postman.
+2. Clic en **Import** y seleccionar `FinTrack-API.postman_collection.json`.
+3. La colección incluye variables automáticas: `base_url`, `token`, `token_read_only`, `category_id`, `transaction_id`.
+
+### Orden de prueba recomendado
+
+Sigue este orden para que las variables se encadenen correctamente:
+
+**1. Crear un usuario nuevo**
+
+Ejecuta **Auth → Register** con un email nuevo (ejemplo: `test@fintrack.com`). El token se guarda automáticamente en `{{token}}`.
+
+**2. Probar token de solo lectura**
+
+Ejecuta **Auth → Login (Read-Only Token)** con las mismas credenciales. Luego ejecuta **Categories → Create Category (Read-Only Token - Expect 403)** y verifica que devuelve `403 Forbidden`.
+
+**3. Crear datos de prueba en orden**
+
+- **Categories → Create Category** → guarda `{{category_id}}` automáticamente.
+- **Transactions → Create Transaction** → guarda `{{transaction_id}}` automáticamente.
+- **Transactions → Show / Update / Delete Transaction** → usan `{{transaction_id}}`.
+
+**4. Ver el resumen financiero**
+
+Ejecuta **Summary → Get Summary** y **Summary → Get Summary (Filtered by Date)**.
+
+**5. Probar aislamiento entre usuarios**
+
+Registra un segundo usuario con **Auth → Register** (email diferente). Copia su token manualmente en la variable `{{token}}` e intenta acceder a la categoría del primer usuario usando **Categories → Show Category** con el id del primero → debe devolver `403 Forbidden`.
+
+**6. Probar rate limiting**
+
+Ejecuta **Auth → Login** más de 10 veces seguidas → la petición número 11 devuelve `429 Too Many Requests`.
