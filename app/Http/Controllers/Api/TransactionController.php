@@ -33,6 +33,10 @@ class TransactionController extends Controller
             $query->whereDate('transaction_date', '<=', $request->input('to'));
         }
 
+        if ($request->filled('search')) {
+            $query->whereRaw('LOWER(description) LIKE ?', ['%'.strtolower($request->input('search')).'%']);
+        }
+
         $transactions = $query->latest('transaction_date')->paginate(15);
 
         return TransactionResource::collection($transactions);
@@ -40,6 +44,10 @@ class TransactionController extends Controller
 
     public function store(StoreTransactionRequest $request)
     {
+        if (! $request->user()->tokenCan('transactions:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
+
         $transaction = $request->user()->transactions()->create($request->validated());
         $transaction->load('category');
 
@@ -56,6 +64,10 @@ class TransactionController extends Controller
 
     public function update(UpdateTransactionRequest $request, Transaction $transaction)
     {
+        if (! $request->user()->tokenCan('transactions:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
+
         $this->authorize('update', $transaction);
 
         $transaction->update($request->validated());
@@ -66,6 +78,10 @@ class TransactionController extends Controller
 
     public function destroy(Request $request, Transaction $transaction)
     {
+        if (! $request->user()->tokenCan('transactions:write')) {
+            return response()->json(['message' => 'Este token no tiene permiso de escritura.'], 403);
+        }
+
         $this->authorize('delete', $transaction);
 
         $transaction->delete();
